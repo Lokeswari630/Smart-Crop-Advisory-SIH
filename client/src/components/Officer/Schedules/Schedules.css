@@ -1,0 +1,452 @@
+/* Schedules Container */
+.schedules-container {
+  padding: 1rem;
+  padding-bottom: 5rem;
+  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 50%, #f0fdf4 100%);
+  min-height: 100vh;
+}
+
+.schedules-header {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 50%, #f0fdf4 100%);
+  z-index: 10;
+  padding-bottom: 1rem;
+}
+
+.back-button {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #166534;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.back-button:hover {
+  background-color: #3a6136;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Tabs */
+.schedules-tabs {
+  width: 100%;
+}
+
+.tabs-list {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.tab-content {
+  margin-top: 1rem;
+}
+
+.schedule-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Schedule Cards */
+.schedule-card {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: white;
+  transition: transform 0.2s ease-in-out;
+}
+
+.schedule-card:hover {
+  transform: translateY(-2px);
+}
+
+.schedule-card-header {
+  padding-bottom: 0.75rem;
+}
+
+.schedule-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.schedule-title {
+  color: #16a34a;
+  font-size: 1.125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-title-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.schedule-count-badge {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.upcoming-count-badge {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Empty Schedule State */
+.empty-schedule {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #6b7280;
+}
+
+.empty-schedule-icon {
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.5rem;
+  color: #d1d5db;
+}
+
+/* Schedule Date */
+.schedule-date {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+
+/* Visits List */
+.visits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.visit-card {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background-color: white;
+  border-left: 4px solid #16a34a;
+}
+
+.visit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.visit-info {
+  flex: 1;
+}
+
+.visit-type-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.farmer-name {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: #16a34a;
+  display: inline;
+  margin-right: 0.5rem;
+}
+
+.farmer-location {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.visit-purpose {
+  font-size: 0.75rem;
+  color: #374151;
+  line-height: 1.4;
+}
+
+.visit-status {
+  text-align: right;
+}
+
+.visit-type-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.visit-type-text {
+  margin-left: 0.25rem;
+}
+
+.visit-date-time {
+  text-align: right;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.visit-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.75rem;
+}
+
+.visit-time-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.time-detail, .contact-info {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.detail-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.duration {
+  font-size: 0.75rem;
+}
+
+.visit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-button {
+  flex: 1;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.action-button.primary {
+  background-color: #16a34a;
+  color: white;
+}
+
+.action-button.primary:hover {
+  background-color: #15803d;
+}
+
+.action-button.success {
+  background-color: #22c55e;
+  color: white;
+}
+
+.action-button.success:hover {
+  background-color: #16a34a;
+}
+
+.action-button.danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.action-button.danger:hover {
+  color: #b91c1c;
+  background-color: #fef2f2;
+}
+
+.button-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Priority and Status Badges */
+.priority-badge {
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+}
+
+/* New Visit Form */
+.new-visit-button {
+  background-color: #16a34a;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.new-visit-button:hover {
+  background-color: #15803d;
+}
+
+.visit-form {
+  padding-top: 0.5rem;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.purpose-textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  resize: vertical;
+  min-height: 80px;
+}
+
+.purpose-textarea:focus {
+  outline: none;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px #bbf7d0; /* light green ring */
+}
+
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.submit-button {
+  flex: 1;
+  background-color: #16a34a;
+  color: white;
+}
+
+.submit-button:hover {
+  background-color: #15803d;
+}
+
+.cancel-button {
+  flex: 1;
+}
+
+/* Quick Actions */
+.quick-actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quick-action-button {
+  height: auto;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+  background-color: white;
+  border-color: #e5e7eb;
+  transition: all 0.2s ease-in-out;
+}
+
+.quick-action-button:hover {
+  background-color: #f0fdf4;
+  border-color: #16a34a;
+  transform: translateY(-1px);
+}
+
+.quick-action-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #16a34a;
+}
+
+.quick-action-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.quick-action-title {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+.quick-action-description {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .schedules-container {
+    padding: 0.5rem;
+    padding-bottom: 5rem;
+  }
+  
+  .visit-actions {
+    flex-direction: column;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .visit-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .visit-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .visit-status {
+    text-align: left;
+  }
+}
+
+@media (max-width: 480px) {
+  .tabs-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .schedule-header-content {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+}

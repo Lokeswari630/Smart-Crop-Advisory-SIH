@@ -1,0 +1,13 @@
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-color, #333);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.label:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

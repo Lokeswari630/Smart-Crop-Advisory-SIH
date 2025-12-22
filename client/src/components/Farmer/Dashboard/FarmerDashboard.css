@@ -7,7 +7,7 @@
 }
 
 /* Card Styles */
-.card {
+.card1 {
   background: white;
   border-radius: 1rem;
   padding: 1.25rem;
@@ -20,7 +20,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.card-title {
+.card-title1 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -348,6 +348,7 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   transition: all 0.3s ease;
   border: 1px solid #e5e7eb;
+  background : white;
 }
 
 .agri-card-shadow:hover {
@@ -382,6 +383,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  color:#166534;
 }
 
 .analytics-crop-indicator {

@@ -10,7 +10,7 @@ const GrowthSchedule = ({ onBack, userLocation }) => {
       <div className="service-header">
         <button 
           className="back-btn"
-          onClick={() => navigate("/crop-advisory")}
+          onClick={() => navigate("/farmer/crop-advisory")}
         >
           <ArrowLeft className="back-icon" />
           Back

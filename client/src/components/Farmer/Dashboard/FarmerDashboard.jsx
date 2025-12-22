@@ -16,7 +16,7 @@ import { Progress } from "../../../ui/progress";
 import { Tabs, TabsContent} from "../../../ui/tabs";
 import "./FarmerDashboard.css";
 
-const FarmerDashboard = () => {
+const FarmerDashboard = ({ onLogout }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("dashboard");
 
@@ -147,17 +147,17 @@ const FarmerDashboard = () => {
         title="Farmer Dashboard"
         userName="User"
         notificationCount={5}
-        onNotificationClick={() => console.log('Notification clicked')}
-        onProfileClick={() => console.log('Profile clicked')}
-        onLogout={() => console.log('Logout clicked')}
-        onVoiceAssistant={() => console.log('Voice assistant clicked')}
+        onNotificationClick={() => navigate("/farmer/notifications")}
+        onProfileClick={() => navigate("/farmer/profile")}
+        onLogout={onLogout}
+        onVoiceAssistant={() => navigate("/farmer/voice-assist")}
         showBackButton={true}
       />
       
       <div className="dashboard-content">
         {/* Weather Section */}
-        <section className="card weather-card" style={{ marginTop: "13px" }}>
-          <h3 className="card-title">
+        <section className="card1 weather-card" style={{ marginTop: "13px" }}>
+          <h3 className="card-title1">
             <Cloud className="icon" />
             Today's Weather
           </h3>
@@ -194,11 +194,11 @@ const FarmerDashboard = () => {
         </section>
 
         {/* Government Schemes */}
-        <section className="card schemes-card">
-          <h3 className="card-title">
+        <section className="card1 schemes-card">
+          <h3 className="card-title1">
             <FileText className="icon" />
             Government Schemes
-            <button className="view-all-btn" onClick={() => navigate("/govt-schemes")}>View All</button>
+            <button className="view-all-btn" onClick={() => navigate("/farmer/govt-schemes")}>View All</button>
           </h3>
           <div className="scheme active">
             <div className="scheme-header">
@@ -225,7 +225,7 @@ const FarmerDashboard = () => {
         </section>
 
         {/* Analytics Section */}
-        <section className="card analytics-section">
+        <section className="card1 analytics-section">
           <div className="analytics-header">
             <div>
               <h3 className="analytics-title">Analytics Dashboard</h3>

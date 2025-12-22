@@ -10,22 +10,22 @@ const BottomNavigator = () => {
   // Get active tab based on current path
   const getActiveTab = () => {
     const path = location.pathname;
-    if (path === '/dashboard') return 'dashboard';
-    if (path === '/crop-advisory') return 'adviser';
-    if (path === '/scan') return 'scan';
-    if (path === '/market') return 'market';
-    if (path === '/profile') return 'profile';
+    if (path.startsWith('/farmer/dashboard')) return 'dashboard';
+    if (path.startsWith('/farmer/crop-advisory')) return 'adviser';
+    if (path.startsWith('/farmer/disease-detection')) return 'scan';
+    if (path.startsWith('/farmer/market')) return 'market';
+    if (path.startsWith('/farmer/profile')) return 'profile';
     return 'dashboard'; // default
   };
   
   const activeTab = getActiveTab();
   
   const navItems = [
-    { id: "dashboard", icon: Home, label: "Dashboard", path: "/dashboard" },
-    { id: "adviser", icon: TrendingUp, label: "Crop Adviser", path: "/crop-advisory" },
-    { id: "scan", icon: Camera, label: "Scan", path: "/disease-detection" },
-    { id: "market", icon: ShoppingCart, label: "Market", path: "/market" },
-    { id: "profile", icon: User, label: "Profile", path: "/profile" }
+    { id: "dashboard", icon: Home, label: "Dashboard", path: "/farmer/dashboard" },
+    { id: "adviser", icon: TrendingUp, label: "Crop Adviser", path: "/farmer/crop-advisory" },
+    { id: "scan", icon: Camera, label: "Scan", path: "/farmer/disease-detection" },
+    { id: "market", icon: ShoppingCart, label: "Market", path: "/farmer/market" },
+    { id: "profile", icon: User, label: "Profile", path: "/farmer/profile" }
   ];
 
   const handleTabChange = (path) => {

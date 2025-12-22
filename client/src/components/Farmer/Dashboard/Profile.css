@@ -104,16 +104,26 @@
 }
 
 .card-header {
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 0.5rem 1.25rem 1.5rem;
   background: linear-gradient(135deg, #2d4c2a 0%, #3a6136 100%);
   color: white;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.card-header h2,
+.card-header h3 {
+  color: white;
 }
 
 .card-title-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  position: relative;
+  padding-right: 0;
 }
 
 .card-title {
@@ -122,15 +132,28 @@
   margin: 0;
   letter-spacing: 0.3px;
   color:white;
+  flex: 1;
+  min-width: 0;
+  padding-right: 10.5rem;
 }
 
-.edit-btn {
+@media (max-width: 480px) {
+  .card-title {
+    padding-right: 9.5rem;
+  }
+}
+
+.card-header .edit-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: white;
-  color: #2d4c2a;
-  border: 1px solid rgba(45, 76, 42, 0.3);
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
   border-radius: 8px;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
@@ -138,16 +161,22 @@
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
 }
 
-.edit-btn:hover {
-  background-color: #f8f9f8;
-  transform: translateY(-1px);
+.card-header .edit-btn:hover {
+  background-color: white !important;
+  color: #000 !important;
+  transform: translateY(calc(-50% - 1px));
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
 }
 
 .edit-actions {
   display: flex;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   gap: 0.75rem;
 }
 

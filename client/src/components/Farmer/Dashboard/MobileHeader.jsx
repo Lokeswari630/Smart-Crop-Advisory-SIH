@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Bell, User, ArrowLeft, Mic } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import './MobileHeader.css';
@@ -15,17 +15,20 @@ const MobileHeader = ({
   showBackButton = false
 }) => {
   const navigate = useNavigate();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
   return (
     <div className="mobile-header">
       <div className="mobile-header-container">
+
         {/* Left side */}
         <div className="mobile-header-left">
           {showBackButton && onBack && (
             <button
-              className="mobile-header-button"
+              className="mobile-header-back-btn"
               onClick={onBack}
             >
-              <ArrowLeft className="mobile-header-icon" />
+              <ArrowLeft className="icon" />
             </button>
           )}
           <div className="mobile-header-titles">
@@ -39,19 +42,19 @@ const MobileHeader = ({
           {/* Voice Assistant */}
           {onVoiceAssistant && (
             <button
-              className="mobile-header-button"
-              onClick={()=>navigate("/voice-assist")}
+              className="mobile-header-icon-btn"
+              onClick={() => (typeof onVoiceAssistant === 'function' ? onVoiceAssistant() : navigate('/farmer/voice-assist'))}
             >
-              <Mic className="mobile-header-icon" />
+              <Mic className="icon" />
             </button>
           )}
 
           {/* Notifications */}
           <button
-            className="mobile-header-button mobile-header-notification-btn"
-            onClick={() => navigate("/notifications")}
+            className="mobile-header-icon-btn mobile-header-notification-btn"
+            onClick={() => (typeof onNotificationClick === 'function' ? onNotificationClick() : navigate('/farmer/notifications'))}
           >
-            <Bell className="mobile-header-icon" />
+            <Bell className="icon" />
             {notificationCount > 0 && (
               <span className="mobile-header-badge">
                 {notificationCount > 9 ? "9+" : notificationCount}
@@ -60,22 +63,51 @@ const MobileHeader = ({
           </button>
 
           {/* Profile Dropdown */}
-          <div className="mobile-header-dropdown">
-            <button className="mobile-header-button">
-              <User className="mobile-header-icon" />
+          <div className="mobile-header-profile-menu">
+            <button
+              className="mobile-header-icon-btn"
+              onClick={() => setIsProfileOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={isProfileOpen}
+              type="button"
+            >
+              <User className="icon" />
             </button>
-            <div className="mobile-header-dropdown-content">
-              <div className="mobile-header-dropdown-item" onClick={() => navigate("/profile")}>
-                <User className="mobile-header-dropdown-icon" />
-                My Profile
+            {isProfileOpen && (
+              <div className="mobile-header-dropdown">
+                <div
+                  className="mobile-header-dropdown-item"
+                  onClick={() => {
+                    if (typeof onProfileClick === 'function') onProfileClick();
+                    else navigate('/farmer/profile');
+                    setIsProfileOpen(false);
+                  }}
+                >
+                  <User className="dropdown-icon" />
+                  <span>My Profile</span>
+                </div>
+                <div
+                  className="mobile-header-dropdown-item mobile-header-logout"
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    if (typeof onLogout === 'function') onLogout();
+                  }}
+                >
+                  <span>Logout</span>
+                </div>
               </div>
-              <div className="mobile-header-dropdown-item mobile-header-logout" onClick={onLogout}>
-                Logout
-              </div>
-            </div>
+            )}
           </div>
+
         </div>
       </div>
+
+      {isProfileOpen && (
+        <div
+          className="mobile-header-overlay"
+          onClick={() => setIsProfileOpen(false)}
+        />
+      )}
     </div>
   );
 };

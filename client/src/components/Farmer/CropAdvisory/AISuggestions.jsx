@@ -1,18 +1,75 @@
 import React, { useState } from "react";
-import { ArrowLeft, TrendingUp,  } from "lucide-react";
+import { ArrowLeft, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./AISuggestions.css";
 
 const AISuggestions = ({ userLocation, onBack }) => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const [season, setSeason] = useState("");
+  const [recommendationsText, setRecommendationsText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const openRouterKey = process.env.REACT_APP_OPENROUTER_API_KEY || "";
+
+  const handleGetRecommendations = async () => {
+    setError("");
+    setRecommendationsText("");
+
+    if (!season) {
+      setError("Please select a season first.");
+      return;
+    }
+
+    if (!openRouterKey) {
+      setError("OpenRouter API key not found. Set REACT_APP_OPENROUTER_API_KEY (or VITE_OPENROUTER_API_KEY) and restart the dev server.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const prompt = `You are an agronomist assistant. Provide crop recommendations for a farmer in ${userLocation} for the season '${season}'.\n\nReturn: (1) Top 3 recommended crops (2) brief reason (3) expected sowing/planting window (4) basic fertilizer guidance (5) disease/pest watchouts. Keep it concise.`;
+
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openRouterKey}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "Smart Crop Advisory",
+        },
+        body: JSON.stringify({
+          model: "meta-llama/llama-3.1-8b-instruct",
+          messages: [
+            { role: "system", content: "You are a helpful agriculture assistant." },
+            { role: "user", content: prompt },
+          ],
+          temperature: 0.4,
+        }),
+      });
+
+      if (!res.ok) {
+        const raw = await res.text();
+        throw new Error(raw || `Request failed (${res.status})`);
+      }
+
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content) throw new Error("No response content from OpenRouter.");
+      setRecommendationsText(content);
+    } catch (e) {
+      setError(e?.message || "Failed to fetch recommendations.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="service-detail-container">
       <div className="service-header">
         <button 
           className="back-btn"
-          onClick={() => navigate("/crop-advisory")}
+          onClick={() => navigate("/farmer/crop-advisory")}
         >
           <ArrowLeft className="back-icon" />
           Back
@@ -48,41 +105,32 @@ const AISuggestions = ({ userLocation, onBack }) => {
           />
         </div>
         
-        <button className="primary-btn full-width">
+        <button
+          className="primary-btn full-width"
+          onClick={handleGetRecommendations}
+          disabled={isLoading}
+        >
           <TrendingUp className="btn-icon" />
-          Get AI Recommendations
+          {isLoading ? "Getting Recommendations..." : "Get AI Recommendations"}
         </button>
+
+        {error && (
+          <div className="recommendations-section">
+            <h3 className="section-title">Error</h3>
+            <div className="recommendation-card error">
+              <p className="recommendation-desc">{error}</p>
+            </div>
+          </div>
+        )}
         
-        {/* Sample AI Recommendations */}
-        <div className="recommendations-section">
-          <h3 className="section-title">Recommended Crops for Your Region:</h3>
-          
-          <div className="recommendation-card success">
-            <div className="recommendation-header">
-              <h4>Rice (Basmati)</h4>
-              <span className="match-badge">95% Match</span>
-            </div>
-            <p className="recommendation-desc">Ideal for your soil type and current weather conditions</p>
-            <div className="recommendation-details">
-              <p>• Expected yield: 40-45 quintals/acre</p>
-              <p>• Market price: ₹2,100-2,400/quintal</p>
-              <p>• Planting time: June-July</p>
+        {recommendationsText && (
+          <div className="recommendations-section">
+            <h3 className="section-title">AI Recommendations</h3>
+            <div className="recommendation-card success">
+              <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{recommendationsText}</pre>
             </div>
           </div>
-          
-          <div className="recommendation-card warning">
-            <div className="recommendation-header">
-              <h4>Sugarcane</h4>
-              <span className="match-badge">88% Match</span>
-            </div>
-            <p className="recommendation-desc">Good option with high water availability</p>
-            <div className="recommendation-details">
-              <p>• Expected yield: 400-450 quintals/acre</p>
-              <p>• Market price: ₹280-320/quintal</p>
-              <p>• Planting time: February-March</p>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

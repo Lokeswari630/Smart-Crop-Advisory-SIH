@@ -2,12 +2,16 @@ import React, { useState } from "react";
 import { ArrowLeft, FileText, Calendar, CheckCircle, Clock, AlertCircle, ExternalLink, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom"; 
 import "./GovernmentSchemes.css";
+import MobileHeader from "../Dashboard/MobileHeader";
+import { MobileHeader as OfficerMobileHeader } from "../../Officer/Dashboard/OfficerMobileHeader.jsx";
 
 const GovernmentSchemes = ({ onBack, userRole }) => {
     const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
+
+  const HeaderComponent = userRole === "officer" ? OfficerMobileHeader : MobileHeader;
 
   const mockSchemes = [
     {
@@ -192,21 +196,18 @@ const GovernmentSchemes = ({ onBack, userRole }) => {
 
   return (
     <div className="government-schemes-container">
-      {/* Back Button */}
-      <div className="schemes-header-sticky">
-        <button 
-          onClick={()=>navigate("/farmer")}
-          className="back-button"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </button>
+      <HeaderComponent
+        title="Government Schemes"
+        userName="User"
+        notificationCount={0}
+        onLogout={() => {}}
+        onBack={() => (userRole === "officer" ? navigate(-1) : navigate("/farmer/dashboard"))}
+        showBackButton={true}
+      />
 
-      {/* Header */}
       <div className="schemes-header">
         <h2 className="schemes-title">Government Schemes</h2>
         <p className="schemes-subtitle">Explore and apply for agricultural schemes and subsidies</p>
-      </div>
       </div>
 
       {/* Search and Filters */}

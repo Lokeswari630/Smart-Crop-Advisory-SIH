@@ -63,7 +63,7 @@ const CropAdvisory = ({ onBack, userLocation }) => {
         
         <div className="services-grid">
           <button 
-            onClick={()=>navigate("/ai-suggestions")}
+            onClick={() => navigate("/farmer/ai-suggestions")}
             className="service-btn ai-suggestions"
           >
             <div className="service-icon">
@@ -76,7 +76,7 @@ const CropAdvisory = ({ onBack, userLocation }) => {
           </button>
           
           <button 
-            onClick={()=>navigate("/disease-detection")}
+            onClick={() => navigate("/farmer/disease-detection")}
             className="service-btn disease-detection"
           >
             <div className="service-icon">
@@ -89,7 +89,7 @@ const CropAdvisory = ({ onBack, userLocation }) => {
           </button>
           
           <button 
-            onClick={()=>navigate("/soil-testing")}
+            onClick={() => navigate("/farmer/soil-testing")}
             className="service-btn soil-testing"
           >
             <div className="service-icon">
@@ -102,7 +102,7 @@ const CropAdvisory = ({ onBack, userLocation }) => {
           </button>
           
           <button 
-            onClick={()=>navigate("/growth-schedule")}
+            onClick={() => navigate("/farmer/growth-schedule")}
             className="service-btn growth-schedule"
           >
             <div className="service-icon">
@@ -126,7 +126,7 @@ const CropAdvisory = ({ onBack, userLocation }) => {
           {!selectedService && (
             <button 
               className="back-btn header-back"
-              onClick={() => navigate("/farmer")}
+              onClick={() => navigate("/farmer/dashboard")}
             >
               <ArrowLeft className="back-icon" />
               Back
