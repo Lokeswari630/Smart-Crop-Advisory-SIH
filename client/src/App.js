@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useParams } from "react-router-dom";
 import FarmerDashboard from "./components/Farmer/Dashboard/FarmerDashboard";
 import CropAdvisory from "./components/Farmer/CropAdvisory/CropAdvisory";
 import AISuggestions from "./components/Farmer/CropAdvisory/AISuggestions";
@@ -21,13 +21,134 @@ import OfficerGovernmentSchemes from "./components/Farmer/govtschemes/Government
 import { NotificationPanel as OfficerNotificationPanel } from "./components/Officer/Dashboard/Notification";
 import OfficerAnalytics from "./components/Officer/Analytics/Analytics";
 import OfficerProfilePanel from "./components/Officer/Dashboard/Profile";
+import BuyerDashboard from "./components/Buyer/Dashboard/BuyerDashboard";
+import BuyerProfile from "./components/Buyer/Dashboard/BuyerProfile";
 
 // Protected route component
-const ProtectedRoute = ({ children, isAuthenticated, requiredRole }) => {
-  if (!isAuthenticated || !requiredRole) {
-    return <Navigate to="/role" replace />;
+const ProtectedRoute = ({ children, isAuthenticated, userRole, requiredRole }) => {
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+  if (requiredRole && userRole !== requiredRole) {
+    return <Navigate to="/" replace />;
   }
   return children;
+};
+
+const CropAdvisoryWrapper = () => {
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserLocation(parsed.location || "Unknown");
+      }
+    } catch (e) {
+      console.error('Failed to load user location', e);
+    }
+  }, []);
+  return <CropAdvisory userLocation={userLocation} />;
+};
+
+const AISuggestionsWrapper = () => {
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserLocation(parsed.location || "Unknown");
+      }
+    } catch (e) {
+      console.error('Failed to load user location', e);
+    }
+  }, []);
+  return <AISuggestions userLocation={userLocation} />;
+};
+
+const SoilTestingWrapper = () => {
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserLocation(parsed.location || "Unknown");
+      }
+    } catch (e) {
+      console.error('Failed to load user location', e);
+    }
+  }, []);
+  return <SoilTesting userLocation={userLocation} />;
+};
+
+const DiseaseDetectionWrapper = () => {
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserLocation(parsed.location || "Unknown");
+      }
+    } catch (e) {
+      console.error('Failed to load user location', e);
+    }
+  }, []);
+  return <DiseaseDetection userLocation={userLocation} />;
+};
+
+const GrowthScheduleWrapper = () => {
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserLocation(parsed.location || "Unknown");
+      }
+    } catch (e) {
+      console.error('Failed to load user location', e);
+    }
+  }, []);
+  return <GrowthSchedule userLocation={userLocation} />;
+};
+
+const BuyerDashboardWrapper = ({ onLogout }) => {
+  const [userData, setUserData] = useState({ name: "Buyer" });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserData(parsed);
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
+  }, []);
+
+  return <BuyerDashboard userData={userData} onLogout={onLogout} />;
+};
+
+const BuyerProfileWrapper = ({ onLogout }) => {
+  const [userData, setUserData] = useState({ name: "Buyer" });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setUserData(parsed);
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
+  }, []);
+
+  return <BuyerProfile userData={userData} onLogout={onLogout} />;
 };
 
 // Main App component (wrapped in Router)
@@ -36,30 +157,11 @@ const App = () => {
   const [selectedRole, setSelectedRole] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem('user');
-      if (!raw) return;
-
-      const parsed = JSON.parse(raw);
-      if (parsed?.isAuthenticated) {
-        setIsAuthenticated(true);
-      }
-      if (parsed?.role) {
-        setSelectedRole(parsed.role);
-      }
-    } catch (e) {
-      // Ignore malformed localStorage values
-    }
-  }, []);
-
   // Handle role selection
   const handleRoleSelect = (role) => {
     setSelectedRole(role);
-    // Navigate to auth page after a short delay to ensure state updates
-    setTimeout(() => {
-      navigate('/auth');
-    }, 100);
+
+    navigate(`/auth/${role}`);
   };
 
   // Handle successful authentication
@@ -76,7 +178,7 @@ const App = () => {
     const routeMap = {
       farmer: "/farmer/dashboard",
       officer: "/officer/dashboard",
-      buyer: "/market",
+      buyer: "/buyer/dashboard",
     };
     
     const roleToUse = payload?.role || selectedRole || 'farmer';
@@ -90,63 +192,103 @@ const App = () => {
   const handleLogout = () => {
     setSelectedRole(null);
     setIsAuthenticated(false);
+
     try {
       localStorage.removeItem('user');
     } catch (e) {
       // ignore
     }
-    navigate('/role', { replace: true });
+    navigate('/', { replace: true });
+  };
+
+  const AuthRoute = () => {
+    const { role } = useParams();
+    const roleToUse = role || selectedRole;
+
+    if (!roleToUse) {
+      return <Navigate to="/" replace />;
+    }
+
+    return <AuthForm role={roleToUse} onAuthComplete={handleAuthSuccess} />;
   };
 
   return (
     <Routes>
-      {/* Root route redirects to role selection */}
-      <Route path="/" element={<Navigate to="/role" replace />} />
-      
-      {/* Role selection page */}
-      <Route 
-        path="/role" 
+      <Route path="/" element={<RoleSelection onRoleSelect={handleRoleSelect} />} />
+
+      <Route path="/auth" element={<Navigate to="/" replace />} />
+      <Route path="/auth/:role" element={<AuthRoute />} />
+
+      <Route
+        path="/buyer/dashboard"
         element={
-          isAuthenticated ? (
-            selectedRole === 'farmer' ? (
-              <Navigate to="/farmer/dashboard" replace />
-            ) : (
-              <Navigate to="/officer/dashboard" replace />
-            )
-          ) : (
-            <RoleSelection onRoleSelect={handleRoleSelect} />
-          )
-        } 
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            userRole={selectedRole}
+            requiredRole="buyer"
+          >
+            <BuyerDashboardWrapper onLogout={handleLogout} />
+          </ProtectedRoute>
+        }
       />
-      
-      {/* Authentication page */}
-      <Route 
-        path="/auth" 
+
+      <Route
+        path="/buyer"
         element={
-          selectedRole ? (
-            isAuthenticated ? (
-              selectedRole === 'farmer' ? (
-                <Navigate to="/farmer/dashboard" replace />
-              ) : (
-                <Navigate to="/officer/dashboard" replace />
-              )
-            ) : (
-              <AuthForm 
-                role={selectedRole} 
-                onAuthComplete={handleAuthSuccess} 
-              />
-            )
-          ) : (
-            <Navigate to="/role" replace />
-          )
-        } 
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            userRole={selectedRole}
+            requiredRole="buyer"
+          >
+            <Navigate to="/buyer/dashboard" replace />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/buyer/browse"
+        element={
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            userRole={selectedRole}
+            requiredRole="buyer"
+          >
+            <BuyerDashboardWrapper onLogout={handleLogout} />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/buyer/orders"
+        element={
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            userRole={selectedRole}
+            requiredRole="buyer"
+          >
+            <BuyerDashboardWrapper onLogout={handleLogout} />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/buyer/profile"
+        element={
+          <ProtectedRoute
+            isAuthenticated={isAuthenticated}
+            userRole={selectedRole}
+            requiredRole="buyer"
+          >
+            <BuyerProfileWrapper onLogout={handleLogout} />
+          </ProtectedRoute>
+        }
       />
       
       {/* Farmer dashboard (standalone to avoid rendering FarmerLayout sidebar/topnav on dashboard) */}
       <Route
         path="/farmer/dashboard"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <FarmerDashboard onLogout={handleLogout} />
           </ProtectedRoute>
         }
@@ -160,8 +302,8 @@ const App = () => {
       <Route
         path="/farmer/crop-advisory"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
-            <CropAdvisory userLocation="Punjab, India" />
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
+            <CropAdvisoryWrapper />
           </ProtectedRoute>
         }
       />
@@ -169,8 +311,8 @@ const App = () => {
       <Route
         path="/farmer/ai-suggestions"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
-            <AISuggestions userLocation="Punjab, India" />
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
+            <AISuggestionsWrapper />
           </ProtectedRoute>
         }
       />
@@ -178,8 +320,8 @@ const App = () => {
       <Route
         path="/farmer/soil-testing"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
-            <SoilTesting userLocation="Punjab, India" />
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
+            <SoilTestingWrapper />
           </ProtectedRoute>
         }
       />
@@ -187,8 +329,8 @@ const App = () => {
       <Route
         path="/farmer/disease-detection"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
-            <DiseaseDetection userLocation="Punjab, India" />
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
+            <DiseaseDetectionWrapper />
           </ProtectedRoute>
         }
       />
@@ -196,8 +338,8 @@ const App = () => {
       <Route
         path="/farmer/growth-schedule"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
-            <GrowthSchedule userLocation="Punjab, India" />
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
+            <GrowthScheduleWrapper />
           </ProtectedRoute>
         }
       />
@@ -205,7 +347,7 @@ const App = () => {
       <Route
         path="/farmer/govt-schemes"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <FarmerGovernmentSchemes />
           </ProtectedRoute>
         }
@@ -214,7 +356,7 @@ const App = () => {
       <Route
         path="/farmer/voice-assist"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <VoiceAssistant
               isOpen={true}
               onClose={() => window.history.back()}
@@ -227,7 +369,7 @@ const App = () => {
       <Route
         path="/farmer/market"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <FarmerMarket />
           </ProtectedRoute>
         }
@@ -236,7 +378,7 @@ const App = () => {
       <Route
         path="/farmer/notifications"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <FarmerNotificationPanel
               isOpen={true}
               onClose={() => window.history.back()}
@@ -249,7 +391,7 @@ const App = () => {
       <Route
         path="/farmer/profile"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="farmer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="farmer">
             <FarmerProfile onLogout={handleLogout} />
           </ProtectedRoute>
         }
@@ -259,7 +401,7 @@ const App = () => {
       <Route 
         path="/officer" 
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated} requiredRole="officer">
+          <ProtectedRoute isAuthenticated={isAuthenticated} userRole={selectedRole} requiredRole="officer">
             <OfficerLayout userData={{ name: "Officer" }} onLogout={handleLogout} />
           </ProtectedRoute>
         }

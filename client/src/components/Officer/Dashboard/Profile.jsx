@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   X,
   User,
@@ -20,9 +20,37 @@ import {
 } from "lucide-react";
 import "./Profile.css";
 
-export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLogout }) {
+export function ProfilePanel({ isOpen, onClose, onUpdateProfile, onLogout }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState(userData);
+  const [formData, setFormData] = useState({
+    name: "",
+    mobile: "",
+    email: "",
+    location: "",
+    role: "officer",
+    organization: "",
+    employeeId: "",
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFormData({
+          name: parsed.name || "",
+          mobile: parsed.mobile || "",
+          email: parsed.email || "",
+          location: parsed.location || "",
+          role: parsed.role || "officer",
+          organization: parsed.organization || "",
+          employeeId: parsed.employeeId || "",
+        });
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
+  }, []);
 
   const handleSave = () => {
     onUpdateProfile(formData);
@@ -30,7 +58,23 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
   };
 
   const handleCancel = () => {
-    setFormData(userData);
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFormData({
+          name: parsed.name || "",
+          mobile: parsed.mobile || "",
+          email: parsed.email || "",
+          location: parsed.location || "",
+          role: parsed.role || "officer",
+          organization: parsed.organization || "",
+          employeeId: parsed.employeeId || "",
+        });
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
     setIsEditing(false);
   };
 
@@ -68,7 +112,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
             )}
           </div>
           <div className="profile-info">
-            <h3>{userData.name}</h3>
+            <h3>{formData.name}</h3>
             <p className="profile-role">Agriculture Officer</p>
           </div>
         </div>
@@ -83,7 +127,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.name}</p>
+              <p className="field-value">{formData.name}</p>
             )}
           </div>
 
@@ -95,7 +139,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.mobile}</p>
+              <p className="field-value">{formData.mobile}</p>
             )}
           </div>
 
@@ -108,7 +152,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.email || "officer@agriculture.gov.in"}</p>
+              <p className="field-value">{formData.email || "officer@agriculture.gov.in"}</p>
             )}
           </div>
 
@@ -120,7 +164,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.location}</p>
+              <p className="field-value">{formData.location}</p>
             )}
           </div>
 
@@ -132,7 +176,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.organization || "Department of Agriculture"}</p>
+              <p className="field-value">{formData.organization || "Department of Agriculture"}</p>
             )}
           </div>
 
@@ -144,7 +188,7 @@ export function ProfilePanel({ isOpen, onClose, userData, onUpdateProfile, onLog
                 onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
               />
             ) : (
-              <p className="field-value">{userData.employeeId || "AGR-OFF-2024-001"}</p>
+              <p className="field-value">{formData.employeeId || "AGR-OFF-2024-001"}</p>
             )}
           </div>
         </div>

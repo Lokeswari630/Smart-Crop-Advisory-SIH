@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Cloud, Sun, Droplets, Wind, Thermometer, FileText, TrendingUp, BarChart3, PieChart
@@ -19,6 +19,65 @@ import "./FarmerDashboard.css";
 const FarmerDashboard = ({ onLogout }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [userName, setUserName] = useState("User");
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  const [weather, setWeather] = useState({ temperature: 28, humidity: 68, description: "Partly Cloudy" });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.name) setUserName(parsed.name);
+        if (parsed?.location) setUserLocation(parsed.location);
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
+
+    // Get browser location and weather (only if no location in localStorage)
+    if (!localStorage.getItem('user') || !JSON.parse(localStorage.getItem('user') || '{}').location) {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const loc = `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
+            setUserLocation(loc);
+            try {
+              const res = await fetch(`http://localhost:5000/api/weather?location=${encodeURIComponent(loc)}`);
+              const data = await res.json();
+              if (res.ok) setWeather(data);
+            } catch (err) {
+              console.error('Failed to fetch weather', err);
+            }
+          },
+          (err) => {
+            console.error('Failed to get location', err);
+            setUserLocation("Location unavailable");
+          }
+        );
+      } else {
+        setUserLocation("Geolocation not supported");
+      }
+    } else {
+      // If we have location from localStorage, get weather for that location
+      (async () => {
+        try {
+          const raw = localStorage.getItem('user');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.location) {
+              const res = await fetch(`http://localhost:5000/api/weather?location=${encodeURIComponent(parsed.location)}`);
+              const data = await res.json();
+              if (res.ok) setWeather(data);
+            }
+          }
+        } catch (err) {
+          console.error('Failed to fetch weather', err);
+        }
+      })();
+    }
+  }, []);
 
   const renderAnalytics = () => (
     <div className="analytics-space-y">
@@ -145,7 +204,7 @@ const FarmerDashboard = ({ onLogout }) => {
     <div className="dashboard-container">
       <MobileHeader
         title="Farmer Dashboard"
-        userName="User"
+        userName={userName}
         notificationCount={5}
         onNotificationClick={() => navigate("/farmer/notifications")}
         onProfileClick={() => navigate("/farmer/profile")}
@@ -165,12 +224,12 @@ const FarmerDashboard = ({ onLogout }) => {
             <div className="weather-main">
               <Sun className="weather-icon" />
               <div>
-                <span className="temp">28°C</span>
-                <p>Partly Cloudy</p>
+                <span className="temp">{weather.temperature}°C</span>
+                <p>{weather.description}</p>
               </div>
             </div>
             <div className="weather-details">
-              <p className="location">Punjab, India</p>
+              <p className="location">{userLocation}</p>
               <p className="time">Today, 2:30 PM</p>
             </div>
           </div>
@@ -178,7 +237,7 @@ const FarmerDashboard = ({ onLogout }) => {
             <div className="weather-stat">
               <Droplets className="stat-icon" />
               <p>Humidity</p>
-              <span>68%</span>
+              <span>{weather.humidity}%</span>
             </div>
             <div className="weather-stat">
               <Wind className="stat-icon" />
@@ -188,7 +247,7 @@ const FarmerDashboard = ({ onLogout }) => {
             <div className="weather-stat">
               <Thermometer className="stat-icon" />
               <p>Feels like</p>
-              <span>31°C</span>
+              <span>{weather.temperature + 3}°C</span>
             </div>
           </div>
         </section>

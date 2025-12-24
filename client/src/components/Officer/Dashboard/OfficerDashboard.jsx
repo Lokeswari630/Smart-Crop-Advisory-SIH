@@ -1,16 +1,39 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Users, FileText, CheckCircle, X, Cloud, Sun, Droplets, Wind, Thermometer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./OfficerDashboard.css";
-import { MobileHeader } from "./OfficerMobileHeader.jsx";
-import { BottomNavigation } from "./BottomNavigator.jsx";
 
 export function OfficerDashboard({ userData, onLogout }) {
   // State Management Section
   const [activeTab, setActiveTab] = useState("dashboard");
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [userName, setUserName] = useState("Officer");
+  const [userLocation, setUserLocation] = useState("Fetching location...");
+  const [currentTime, setCurrentTime] = useState(new Date());
   const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.name) setUserName(parsed.name);
+        if (parsed?.location) setUserLocation(parsed.location);
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
+  }, []);
+
+  // Update current time every minute
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // Update every minute
+
+    return () => clearInterval(timer);
+  }, []);
 
   // Data Section
   const mockCropRequests = [
@@ -93,7 +116,13 @@ export function OfficerDashboard({ userData, onLogout }) {
                     <Cloud className="weather-icon" />
                     <h3>Today's Weather</h3>
                   </div>
-                  <span className="weather-time">Today, 2:30 PM</span>
+                  <span className="weather-time">
+                    Today, {currentTime.toLocaleTimeString('en-US', { 
+                      hour: 'numeric', 
+                      minute: '2-digit',
+                      hour12: true 
+                    })}
+                  </span>
                 </div>
                 
                 <div className="weather-main">

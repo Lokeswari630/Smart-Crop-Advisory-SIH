@@ -1,0 +1,57 @@
+.buyer-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ecfdf5, #fef9c3);
+}
+
+.buyer-container {
+  padding: 16px;
+  padding-bottom: 90px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.stat-card {
+  background: #fff;
+  padding: 16px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card h2 {
+  color: #15803d;
+}
+
+.section-card {
+  margin-top: 20px;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.full-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.back-btn {
+  margin-bottom: 12px;
+}
+
+.crop-card {
+  margin-top: 12px;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}

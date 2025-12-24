@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import "./Role.css";
 
 export function RoleSelection({ onRoleSelect }) {
+
+  const navigate = useNavigate();
+
   const roles = [
     {
       id: "farmer",
@@ -34,16 +37,13 @@ export function RoleSelection({ onRoleSelect }) {
       emoji: "🛒"
     }
   ];
-  const navigate = useNavigate();
 
   const handleRoleSelect = (roleId) => {
     if (typeof onRoleSelect === "function") {
       onRoleSelect(roleId);
     }
-    // Navigate to auth page after a short delay to ensure state updates
-    setTimeout(() => {
-      navigate('/auth');
-    }, 100);
+
+    navigate(`/auth/${roleId}`);
   };
 
   return (

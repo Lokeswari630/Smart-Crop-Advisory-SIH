@@ -16,12 +16,24 @@ const Profile = ({ userData, onUpdateProfile, onLogout, onBackToDashboard }) => 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
 
-  // Initialize form data when userData changes
+  // Load user data from localStorage on mount
   useEffect(() => {
-    if (userData) {
-      setFormData(userData);
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFormData({
+          name: parsed.name || "",
+          mobile: parsed.mobile || "",
+          location: parsed.location || "",
+          experience: parsed.experience || "",
+          role: parsed.role || "farmer"
+        });
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
     }
-  }, [userData]);
+  }, []);
 
   const handleSave = () => {
     if (typeof onUpdateProfile === "function") {
@@ -44,13 +56,22 @@ const Profile = ({ userData, onUpdateProfile, onLogout, onBackToDashboard }) => 
   };
 
   const handleCancel = () => {
-    setFormData(userData || {
-      name: "",
-      mobile: "",
-      location: "",
-      experience: "",
-      role: "farmer"
-    });
+    // Reload from localStorage
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFormData({
+          name: parsed.name || "",
+          mobile: parsed.mobile || "",
+          location: parsed.location || "",
+          experience: parsed.experience || "",
+          role: parsed.role || "farmer"
+        });
+      }
+    } catch (e) {
+      console.error('Failed to load user from localStorage', e);
+    }
     setIsEditing(false);
     setSaveStatus("");
   };
@@ -78,14 +99,8 @@ const Profile = ({ userData, onUpdateProfile, onLogout, onBackToDashboard }) => 
     }
   };
 
-  // Default data if userData is not provided
-  const displayData = userData || {
-    name: "Farmer Name",
-    mobile: "+91 9876543210",
-    location: "Village, District, State",
-    experience: "5",
-    role: "farmer"
-  };
+  // Use formData directly for display (loaded from localStorage)
+  const displayData = formData;
 
   return (
     <div 

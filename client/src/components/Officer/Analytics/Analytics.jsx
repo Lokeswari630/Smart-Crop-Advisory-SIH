@@ -9,7 +9,7 @@ export default function Analytics() {
       <div className="analytics-container">
       {/* Header */}
       <div className="analytics-header1">
-        <button className="back-btn" onClick={() => navigate("/dashboard")}>
+        <button className="back-btn" onClick={() => navigate("/officer/dashboard")}>
   <ArrowLeft size={18} />
   Back
 </button>

@@ -25,7 +25,7 @@ export function Schedules({
     return (
       <div className="schedules-container">
         <div className="schedules-header">
-          <Button variant="outline" onClick={()=>navigate("/dashboard")} className="back-button">
+          <Button variant="outline" onClick={()=>navigate("/officer/dashboard")} className="back-button">
             <ArrowLeft className="button-icon" />
             Back
           </Button>
@@ -436,7 +436,7 @@ export function Schedules({
       <div className="schedules-header">
         <Button
           variant="outline" 
-          onClick={()=>navigate("/dashboard")}
+          onClick={()=>navigate("/officer/dashboard")}
           className="back-button"
         >
           <ArrowLeft className="button-icon" />

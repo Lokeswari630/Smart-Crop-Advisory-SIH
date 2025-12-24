@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Market.css';
 import { useNavigate } from 'react-router-dom';
 
@@ -98,6 +98,7 @@ const Market = ({ userData, onBackToDashboard }) => {
   const [selectedMarketTab, setSelectedMarketTab] = useState("trends");
   const [showAddCropForm, setShowAddCropForm] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState("");
+  const [farmerCrops, setFarmerCrops] = useState(mockFarmerCrops);
   const [cropForm, setCropForm] = useState({
     cropType: "",
     quantity: "",
@@ -108,6 +109,90 @@ const Market = ({ userData, onBackToDashboard }) => {
     isOrganic: false
   });
 
+  // State for real market data
+  const [marketTrends, setMarketTrends] = useState(mockMarketTrends);
+  const [isLoadingMarketData, setIsLoadingMarketData] = useState(false);
+  const [marketDataError, setMarketDataError] = useState("");
+  const openRouterKey = process.env.REACT_APP_OPENROUTER_API_KEY || "";
+
+  // Function to fetch real market data from OpenRouter API
+  const fetchRealMarketData = async () => {
+    if (!openRouterKey) {
+      setMarketDataError("OpenRouter API key not configured");
+      return;
+    }
+
+    setIsLoadingMarketData(true);
+    setMarketDataError("");
+
+    try {
+      const prompt = `Provide current market prices for Indian agricultural commodities in JSON format. Include these crops: Rice, Wheat, Sugarcane, Cotton, Corn, Tomatoes, Onions. For each crop provide: current_price_per_quintal (in INR), previous_price_per_quintal (in INR), price_change_percentage, market_trend (up/down/stable), demand_level (high/medium/low). Use realistic current market data for India. Return only valid JSON array.`;
+
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${openRouterKey}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "Smart Crop Advisory - Market Prices",
+        },
+        body: JSON.stringify({
+          model: "meta-llama/llama-3.1-8b-instruct",
+          messages: [
+            { role: "system", content: "You are an agricultural market data assistant. Provide accurate, current market price data in valid JSON format only." },
+            { role: "user", content: prompt },
+          ],
+          temperature: 0.3,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const content = data?.choices?.[0]?.message?.content;
+      
+      if (!content) {
+        throw new Error("No response content from API");
+      }
+
+      // Try to parse JSON response
+      let marketData;
+      try {
+        // Extract JSON from response if it contains extra text
+        const jsonMatch = content.match(/\[[\s\S]*\]/);
+        const jsonString = jsonMatch ? jsonMatch[0] : content;
+        marketData = JSON.parse(jsonString);
+      } catch (parseError) {
+        console.error("Failed to parse market data JSON:", parseError);
+        throw new Error("Invalid market data format received");
+      }
+
+      // Transform API data to our format
+      const transformedData = marketData.map(item => ({
+        crop: item.crop || item.name || "Unknown",
+        currentPrice: item.current_price_per_quintal || item.currentPrice || 2000,
+        previousPrice: item.previous_price_per_quintal || item.previousPrice || 2000,
+        change: item.price_change_percentage || ((item.current_price_per_quintal - item.previous_price_per_quintal) / item.previous_price_per_quintal * 100) || 0,
+        trend: item.market_trend || item.trend || "stable",
+        demandLevel: item.demand_level || item.demandLevel || "medium"
+      }));
+
+      setMarketTrends(transformedData);
+    } catch (error) {
+      console.error("Error fetching market data:", error);
+      setMarketDataError(error.message || "Failed to fetch market data");
+    } finally {
+      setIsLoadingMarketData(false);
+    }
+  };
+
+  // Fetch market data on component mount
+  useEffect(() => {
+    fetchRealMarketData();
+  }, []);
+
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setCropForm(prev => ({
@@ -116,21 +201,68 @@ const Market = ({ userData, onBackToDashboard }) => {
     }));
   };
 
-  const handleSubmitCrop = (e) => {
+  const handleSubmitCrop = async (e) => {
     e.preventDefault();
-    // Here you would typically send the data to your backend
-    console.log("Crop submitted:", cropForm);
-    setShowAddCropForm(false);
-    // Reset form
-    setCropForm({
-      cropType: "",
-      quantity: "",
-      price: "",
-      quality: "",
-      harvestDate: "",
-      description: "",
-      isOrganic: false
-    });
+    try {
+      const raw = localStorage.getItem('user');
+      if (!raw) throw new Error('User not authenticated');
+      const { token } = JSON.parse(raw);
+
+      const payload = {
+        cropType: cropForm.cropType,
+        quantity: parseFloat(cropForm.quantity),
+        pricePerQuintal: parseFloat(cropForm.price),
+        quality: cropForm.quality,
+        harvestDate: cropForm.harvestDate,
+        description: cropForm.description,
+        isOrganic: cropForm.isOrganic,
+      };
+
+      const res = await fetch('http://localhost:5000/api/crops', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to list crop');
+
+      console.log('Crop listed:', data);
+      
+      // Add new crop to the list immediately
+      const newCrop = {
+        id: data.id || `fc${Date.now()}`,
+        name: cropForm.cropType,
+        image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmcnVpdCUyMGNyb3AlMjBmaWVsZHxlbnwxfHx8fDE3NTc1OTA2MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+        price: parseFloat(cropForm.price),
+        quantity: parseFloat(cropForm.quantity),
+        quality: cropForm.quality,
+        harvestDate: cropForm.harvestDate,
+        description: cropForm.description,
+        isOrganic: cropForm.isOrganic,
+        status: "available",
+        views: 0,
+        inquiries: 0
+      };
+      
+      setFarmerCrops(prev => [newCrop, ...prev]);
+      setShowAddCropForm(false);
+      setCropForm({
+        cropType: "",
+        quantity: "",
+        price: "",
+        quality: "",
+        harvestDate: "",
+        description: "",
+        isOrganic: false,
+      });
+      alert('Crop listed successfully!');
+    } catch (err) {
+      console.error('Sell crop error:', err);
+      alert(err.message || 'Failed to list crop');
+    }
   };
 
   // Render functions for different tabs
@@ -139,7 +271,7 @@ const Market = ({ userData, onBackToDashboard }) => {
       <h3 className="market-section-title">Market Price Trends</h3>
       
       <div className="market-trends-list">
-        {mockMarketTrends.map((trend, index) => (
+        {marketTrends.map((trend, index) => (
           <div 
             key={trend.crop} 
             className="market-trend-card"
@@ -440,7 +572,7 @@ const Market = ({ userData, onBackToDashboard }) => {
         <h3 className="market-section-title">Your Active Listings</h3>
         
         <div className="market-listings-grid">
-          {mockFarmerCrops.map((crop, index) => (
+          {farmerCrops.map((crop, index) => (
             <div 
               key={crop.id} 
               className="market-listing-card"
@@ -540,7 +672,7 @@ const Market = ({ userData, onBackToDashboard }) => {
         <div className="market-card">
           <div className="market-card-icon">📦</div>
           <div className="market-card-content">
-            <div className="market-card-value">{mockFarmerCrops.length}</div>
+            <div className="market-card-value">{farmerCrops.length}</div>
             <div className="market-card-label">Listed Crops</div>
           </div>
         </div>

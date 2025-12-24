@@ -64,6 +64,43 @@ const AISuggestions = ({ userLocation, onBack }) => {
     }
   };
 
+  const formatRecommendations = (text) => {
+    // Split by lines and format each section
+    const lines = text.split('\n').filter(line => line.trim());
+    const formatted = [];
+    
+    lines.forEach((line, index) => {
+      // Check if it's a numbered list item
+      if (line.match(/^\d+\./)) {
+        formatted.push(
+          <div key={index} className="recommendation-item">
+            <div className="recommendation-number">{line.split('.')[0]}.</div>
+            <div className="recommendation-content">{line.substring(line.indexOf('.') + 1).trim()}</div>
+          </div>
+        );
+      }
+      // Check if it's a bullet point
+      else if (line.match(/^[-•*]/)) {
+        formatted.push(
+          <div key={index} className="bullet-item">
+            <span className="bullet">•</span>
+            <span>{line.substring(1).trim()}</span>
+          </div>
+        );
+      }
+      // Regular text line
+      else if (line.trim()) {
+        formatted.push(
+          <div key={index} className="text-line">
+            {line.trim()}
+          </div>
+        );
+      }
+    });
+    
+    return formatted;
+  };
+
   return (
     <div className="service-detail-container">
       <div className="service-header">
@@ -127,7 +164,9 @@ const AISuggestions = ({ userLocation, onBack }) => {
           <div className="recommendations-section">
             <h3 className="section-title">AI Recommendations</h3>
             <div className="recommendation-card success">
-              <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{recommendationsText}</pre>
+              <div className="recommendations-content">
+                {formatRecommendations(recommendationsText)}
+              </div>
             </div>
           </div>
         )}
